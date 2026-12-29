@@ -20,8 +20,11 @@ from .config import DEFAULT_HOST, DEFAULT_PORT
 
 
 def _run_server(host: str, port: int) -> None:
+    import sys
+
     app = create_app()
-    config = uvicorn.Config(app, host=host, port=port, log_level="warning")
+    log_cfg = None if (sys.stdout is None or getattr(sys, "frozen", False)) else uvicorn.config.LOGGING_CONFIG
+    config = uvicorn.Config(app, host=host, port=port, log_level="warning", log_config=log_cfg)
     server = uvicorn.Server(config)
     server.run()
 

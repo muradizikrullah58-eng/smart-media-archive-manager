@@ -14,13 +14,30 @@ def get_base_dir() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def _is_dir_writable(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".smam_write_test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 def get_data_dir() -> Path:
-    """Return persistent writable data directory next to executable or project root."""
+    """Return persistent writable data directory next to executable or user AppData."""
     custom = os.environ.get("SMAM_DATA_DIR")
     if custom:
         data_dir = Path(custom).expanduser().resolve()
     elif getattr(sys, "frozen", False):
-        data_dir = Path(sys.executable).resolve().parent / "data"
+        portable_dir = Path(sys.executable).resolve().parent / "data"
+        if _is_dir_writable(portable_dir):
+            data_dir = portable_dir
+        elif os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+            data_dir = Path(os.environ["LOCALAPPDATA"]) / "SmartMediaArchiveManager" / "data"
+        else:
+            data_dir = Path.home() / ".smart_media_archive_manager" / "data"
     else:
         data_dir = Path(__file__).resolve().parent.parent / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
