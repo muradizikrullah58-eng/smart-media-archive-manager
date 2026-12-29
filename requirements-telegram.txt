@@ -1,0 +1,2 @@
+# Optional Phase 6 dependency for Telegram monitoring (keep separate from Phase 1-5)
+telethon>=1.36.0
